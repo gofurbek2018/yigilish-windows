@@ -1,0 +1,6 @@
+/windows/release/
+*.pfx
+*.p12
+*.key
+.env
+.env.*

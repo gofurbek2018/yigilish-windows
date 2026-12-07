@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Yig‘ilish" Manufacturer="Yig‘ilish" Version="$(var.AppVersion)"
+           Language="1033" Codepage="1252" UpgradeCode="{85C1B8D8-8020-4CF4-9B83-2FDA39CA3A09}">
+    <Package InstallerVersion="500" InstallScope="perUser" InstallPrivileges="limited"
+             Platform="x64" Compressed="yes" Description="Yig‘ilish for Windows"/>
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Yig‘ilish is already installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Icon Id="AppIcon" SourceFile="$(var.AppIcon)"/>
+    <Property Id="ARPPRODUCTICON" Value="AppIcon"/>
+    <Property Id="DefaultUIFont" Value="WixUI_Font_Normal"/>
+    <UI>
+      <DialogRef Id="ProgressDlg"/>
+      <DialogRef Id="FilesInUse"/>
+      <DialogRef Id="MsiRMFilesInUse"/>
+      <DialogRef Id="ErrorDlg"/>
+      <DialogRef Id="FatalError"/>
+      <DialogRef Id="UserExit"/>
+      <DialogRef Id="ExitDialog"/>
+      <Dialog Id="YigilishWelcome" Width="365" Height="190" Title="Yig‘ilish Setup">
+        <Control Id="Heading" Type="Text" X="20" Y="20" Width="320" Height="24"
+                 Text="{\WixUI_Font_Title}Yig‘ilish · Windows"/>
+        <Control Id="Details" Type="Text" X="20" Y="56" Width="320" Height="56"
+                 Text="Ilova joriy Windows profilingizga o‘rnatiladi. Yorliqlar ish stoli va Start menyusiga qo‘shiladi."/>
+        <Control Id="Install" Type="PushButton" X="193" Y="154" Width="73" Height="21" Default="yes" Text="O‘rnatish">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="275" Y="154" Width="73" Height="21" Cancel="yes" Text="Bekor qilish">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
+      </Dialog>
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="16" Bold="yes"/>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9"/>
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12"/>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return">1</Publish>
+      <InstallUISequence>
+        <Show Dialog="YigilishWelcome" Before="ProgressDlg">NOT Installed</Show>
+        <Show Dialog="ProgressDlg" Before="ExecuteAction">1</Show>
+        <Show Dialog="ExitDialog" OnExit="success">1</Show>
+        <Show Dialog="FatalError" OnExit="error">1</Show>
+        <Show Dialog="UserExit" OnExit="cancel">1</Show>
+      </InstallUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="YIGILISHPROFILE" Name="Yigilish">
+          <Directory Id="INSTALLFOLDER" Name="App"/>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder"/>
+      <Directory Id="ProgramMenuFolder"/>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="ApplicationFiles" Win64="yes" Guid="{7753110E-A725-41A1-AD1D-B24784EF2AC4}">
+        <File Id="YigilishExe" Source="$(var.Payload)\Yigilish.exe"/>
+        <File Id="WebViewCore" Source="$(var.Payload)\Microsoft.Web.WebView2.Core.dll"/>
+        <File Id="WebViewForms" Source="$(var.Payload)\Microsoft.Web.WebView2.WinForms.dll"/>
+        <File Id="WebViewLoader" Source="$(var.Payload)\WebView2Loader.dll"/>
+        <File Id="WebViewLicense" Source="$(var.Payload)\LICENSE.txt"/>
+        <File Id="WebViewNotice" Source="$(var.Payload)\NOTICE.txt"/>
+        <RegistryValue Root="HKCU" Key="Software\Yigilish" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+        <RemoveFolder Id="RemoveAppFolder" On="uninstall"/>
+        <RemoveFolder Id="RemoveEmptyProfileFolder" Directory="YIGILISHPROFILE" On="uninstall"/>
+        <RemoveFile Id="RemoveLegacySetup" Directory="YIGILISHPROFILE" Name="YigilishSetup.exe" On="install"/>
+        <RemoveRegistryKey Id="RemoveLegacyUninstall" Root="HKCU"
+                          Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\Yigilish" Action="removeOnInstall"/>
+      </Component>
+      <Component Id="UserIntegration" Win64="yes" Guid="{8E49243E-A55E-4BAF-B542-F40596C8E914}">
+        <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="Yig‘ilish"
+                  Target="[INSTALLFOLDER]Yigilish.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon"/>
+        <Shortcut Id="StartShortcut" Directory="ProgramMenuFolder" Name="Yig‘ilish"
+                  Target="[INSTALLFOLDER]Yigilish.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon"/>
+        <RegistryValue Root="HKCU" Key="Software\Yigilish" Name="Integration" Type="integer" Value="1" KeyPath="yes"/>
+        <RegistryKey Root="HKCU" Key="Software\Classes\yigilish">
+          <RegistryValue Type="string" Value="URL:Yig‘ilish taklif havolasi"/>
+          <RegistryValue Name="URL Protocol" Type="string" Value=""/>
+          <RegistryValue Key="DefaultIcon" Type="string" Value="[INSTALLFOLDER]Yigilish.exe,0"/>
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]Yigilish.exe&quot; &quot;%1&quot;"/>
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Application" Title="Yig‘ilish" Level="1">
+      <ComponentRef Id="ApplicationFiles"/>
+      <ComponentRef Id="UserIntegration"/>
+    </Feature>
+  </Product>
+</Wix>

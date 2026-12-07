@@ -1,0 +1,25 @@
+name: Build Windows package
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build installer and portable archive
+        shell: pwsh
+        run: ./windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yigilish-windows-x64-unsigned
+          if-no-files-found: error
+          path: |
+            windows/release/YigilishSetup.msi
+            windows/release/Yigilish-Windows-x64.zip
+            windows/release/Yigilish-SHA256.txt
